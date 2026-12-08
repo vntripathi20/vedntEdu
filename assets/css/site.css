@@ -935,3 +935,46 @@ body.mode-notes { background: var(--paper-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ---------- Polish (both looks) ---------- */
+
+.card { transition: transform .2s ease; }
+.card:hover { transform: translateY(-4px); }
+.card-media { box-shadow: 0 1px 3px rgb(0 0 0 / .12); transition: box-shadow .2s ease; }
+.card:hover .card-media { box-shadow: 0 12px 24px rgb(0 0 0 / .22); }
+.page { animation: page-in .35s ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+.credit { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) {
+  .page { animation: none; }
+  .card, .card:hover { transform: none; transition: none; }
+}
+
+/* ---------- Arcade look ---------- */
+
+:root:root[data-look="arcade"] {
+  --paper: #0b0a1a; --paper-2: #14122b; --card: #17152f;
+  --ink: #f2f1ff; --ink-2: #c3c0e6; --ink-3: #928fbb;
+  --rule: #2b2852; --rule-strong: #443f7d;
+  --accent: #22d3ee; --accent-hover: #67e8f9; --accent-ink: #06121a; --accent-soft: #14283f;
+  --mark: #f472b6; --mark-ink: #1a0712; --stage: #05040d;
+  --serif: "IBM Plex Sans", system-ui, sans-serif;
+  --radius: 14px; --wrap: 1360px;
+  color-scheme: dark;
+}
+[data-look="arcade"] body {
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgb(124 58 237 / .35), transparent 70%),
+    radial-gradient(800px 500px at 100% 0%, rgb(236 72 153 / .22), transparent 70%),
+    var(--paper);
+}
+[data-look="arcade"] .term-strip { background: linear-gradient(90deg, #7c3aed, #db2777, #0891b2); color: #fff; }
+[data-look="arcade"] .page-title {
+  font-weight: 700;
+  background: linear-gradient(90deg, #67e8f9, #c4b5fd, #f9a8d4);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-look="arcade"] .section-title { font-weight: 700; }
+[data-look="arcade"] .card-media { border: 1px solid var(--rule); }
+[data-look="arcade"] .card:hover .card-media { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 28px rgb(34 211 238 / .45); }
+[data-look="arcade"] .card:hover .card-title { color: var(--accent); text-decoration: none; }

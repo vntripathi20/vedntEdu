@@ -5,7 +5,8 @@ Static site: plain HTML, CSS and JavaScript, no build step. Serve the folder as-
 - `index.html`: page shell (Google Analytics tag lives in `<head>`)
 - `assets/js/catalog.js`: game list (GameDistribution IDs, blurbs, controls)
 - `assets/js/app.js`: routing, catalog, course pages, preferences, panic key
-- `assets/thumbs/`: thumbnails, one `<slug>.jpg` per game
+- `assets/thumbs/`: thumbnails (`<slug>.jpg`, unless the entry sets `img`)
+- `games/`: self-hosted open-source games, each folder keeps its own license (entry uses `src`)
 
 To add a game, add an entry to `catalog.js` and drop its thumbnail in `assets/thumbs/`.
 

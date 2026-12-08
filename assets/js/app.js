@@ -53,6 +53,7 @@
 
   const prefs = Object.assign({
     theme: 'system',
+    look: 'school',
     disguise: 'off',
     customTitle: '',
     panicKey: '`',
@@ -82,8 +83,9 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
-  const thumb = c => `assets/thumbs/${c.slug}.jpg`;
+  const thumb = c => c.img || `assets/thumbs/${c.slug}.jpg`;
   const gameSrc = c => {
+    if (c.src) return new URL(c.src, location.href.split('#')[0]).href;
     const base = `https://html5.gamedistribution.com/${c.id}/`;
     if (location.protocol === 'file:') return base;
     return base + '?gd_sdk_referrer_url=' + encodeURIComponent(location.origin + location.pathname);
@@ -154,6 +156,10 @@
       .sort((a, b) => ((a.num * 7 + day) % 13) - ((b.num * 7 + day) % 13))
       .slice(0, 7);
 
+    // A different slice of the new additions each day.
+    const fresh = courses.filter(c => c.new);
+    const newest = fresh.map((_, i) => fresh[(i * 7 + day) % fresh.length]).slice(0, 18);
+
     const resume = recent.map(r => bySlug.get(r.slug)).filter(Boolean).slice(0, 6);
 
     return `
@@ -197,6 +203,14 @@
             </a>
             <ol class="ranked">${ranked.map(rankedItem).join('')}</ol>
           </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">New this term</h2>
+            <span class="section-meta">Recently added</span>
+          </div>
+          <div class="rail">${newest.map(card).join('')}</div>
         </section>
 
         ${DEPT_ORDER.map(d => {
@@ -341,7 +355,7 @@
               <span class="poster-inner">
                 <span class="poster-play">${ICON.play}</span>
                 <span class="poster-label">Begin module</span>
-                <span class="poster-sub">Publisher may show a short sponsor message first</span>
+                <span class="poster-sub">${c.src ? 'Open-source module' : 'Publisher may show a short sponsor message first'}</span>
               </span>
             </button>
           </div>
@@ -362,6 +376,7 @@
             <section>
               <h2>Course description</h2>
               <p>${esc(c.blurb || 'No description supplied by the publisher.')}</p>
+              ${c.credit ? `<p class="credit">Open source: ${esc(c.credit)}.</p>` : ''}
             </section>
             ${c.controls.length ? `
             <section>
@@ -599,6 +614,18 @@
 
         <div class="pref-group">
           <div>
+            <h2>Site style</h2>
+            <p class="pref-help">School catalog, or a neon arcade look.</p>
+          </div>
+          <div>
+            <div class="segmented" id="look" role="group" aria-label="Site style">
+              ${[['school', 'School'], ['arcade', 'Arcade']].map(([k, n]) => `<button type="button" data-look="${k}" aria-pressed="${prefs.look === k}">${n}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="pref-group">
+          <div>
             <h2>Appearance</h2>
             <p class="pref-help">Follow your device, or pick one.</p>
           </div>
@@ -664,6 +691,15 @@
     $('#panic-test').addEventListener('click', panic);
     $('#open-blank').addEventListener('click', () => openBlank(location.href.split('#')[0] + '#/', 'Untitled document'));
 
+    $('#look').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      prefs.look = b.dataset.look;
+      savePrefs();
+      applyTheme();
+      $('#look').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    });
+
     $('#theme').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -684,6 +720,8 @@
     if (prefs.theme === 'light' || prefs.theme === 'dark') root.dataset.theme = prefs.theme;
     else delete root.dataset.theme;
     store.set('theme', prefs.theme);
+    root.dataset.look = prefs.look;
+    store.set('look', prefs.look);
   }
 
   function syncPanicHints() {
